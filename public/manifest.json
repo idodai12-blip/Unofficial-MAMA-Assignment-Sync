@@ -1,0 +1,46 @@
+{
+  "manifest_version": 3,
+  "name": "MAMA Assignment Sync",
+  "version": "1.0.0",
+  "description": "Automatically extracts assignments from MAMA (Moodle) and syncs them to Google Calendar and Google Tasks.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": ["identity", "storage"],
+  "host_permissions": [
+    "https://mama.mta.ac.il/*",
+    "https://www.googleapis.com/*"
+  ],
+  "oauth2": {
+    "client_id": "613621228815-n0aq41ashngv6bhkos5j9gdpbltls8pq.apps.googleusercontent.com",
+    "scopes": [
+      "https://www.googleapis.com/auth/calendar.events",
+      "https://www.googleapis.com/auth/tasks"
+    ]
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://mama.mta.ac.il/my/*",
+        "https://mama.mta.ac.il/my/"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "src/popup/popup.html",
+    "default_title": "MAMA Assignment Sync",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  }
+}

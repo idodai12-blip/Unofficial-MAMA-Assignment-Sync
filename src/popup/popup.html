@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MAMA Assignment Sync</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="popup-container">
+    <!-- Header -->
+    <header class="popup-header">
+      <h1>📚 MAMA Sync</h1>
+    </header>
+
+    <!-- Auth Section -->
+    <section class="section" id="auth-section">
+      <div class="section-title">חשבון Google</div>
+      <div id="auth-status" class="auth-status">
+        <span class="status-dot" id="auth-dot"></span>
+        <span id="auth-label">בודק...</span>
+      </div>
+      <div id="auth-warning" class="warning-box hidden">
+        ⚠️ לא הוגדר Client ID. ראה README להוראות הגדרה.
+      </div>
+      <div class="btn-row">
+        <button id="btn-connect" class="btn btn-primary hidden">🔗 התחבר לחשבון Google</button>
+        <button id="btn-disconnect" class="btn btn-secondary hidden">🔓 התנתק</button>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- Quick Actions -->
+    <section class="section">
+      <div class="section-title">סנכרון</div>
+      <button id="btn-sync" class="btn btn-primary full-width" disabled>
+        🔄 סנכרן עכשיו
+      </button>
+      <div id="sync-status" class="sync-status hidden"></div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- Settings -->
+    <section class="section">
+      <div class="section-title">הגדרות</div>
+
+      <label class="toggle-row">
+        <span class="toggle-label">סנכרן אוטומטית בביקור ב-MAMA</span>
+        <div class="toggle-wrapper">
+          <input type="checkbox" id="setting-autosync" role="switch" />
+          <div class="toggle-track"></div>
+        </div>
+      </label>
+
+      <label class="toggle-row">
+        <span class="toggle-label">כלול גם מועדי סגירת בחנים (mod_quiz)</span>
+        <div class="toggle-wrapper">
+          <input type="checkbox" id="setting-quizzes" role="switch" />
+          <div class="toggle-track"></div>
+        </div>
+      </label>
+
+      <div class="input-row">
+        <label for="setting-duration" class="input-label">משך אירוע יומן (דקות)</label>
+        <input
+          type="number"
+          id="setting-duration"
+          class="num-input"
+          min="5"
+          max="120"
+          step="5"
+          value="30"
+        />
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- Sync Log -->
+    <section class="section">
+      <div class="section-title">היסטוריית סנכרון</div>
+      <div id="sync-log" class="sync-log">
+        <div class="log-empty">אין עדיין סנכרונים.</div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
