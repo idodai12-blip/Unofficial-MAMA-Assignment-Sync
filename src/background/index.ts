@@ -1,10 +1,9 @@
-import { getAccessToken, removeCachedToken, getAccountEmail } from './auth';
+import { getAccessToken, getAuthStatus, isSignedOut, signIn, signOut } from './auth';
 import { syncAssignments } from './syncEngine';
 import type {
   ExtensionMessage,
   SyncSettings,
   SyncLogEntry,
-  AuthStatus,
   SyncAssignmentsResponse,
 } from '../types/assignment';
 
@@ -27,21 +26,6 @@ async function loadSettings(): Promise<SyncSettings> {
 async function saveSettings(partial: Partial<SyncSettings>): Promise<void> {
   const current = await loadSettings();
   await chrome.storage.local.set({ settings: { ...current, ...partial } });
-}
-
-/** Returns current auth status */
-async function getAuthStatus(): Promise<AuthStatus> {
-  const manifest = chrome.runtime.getManifest();
-  const clientId = manifest.oauth2?.client_id ?? '';
-  const configuredClientId = !!clientId && !clientId.includes('YOUR_CHROME_EXTENSION');
-
-  try {
-    const token = await getAccessToken(false);
-    const email = await getAccountEmail(token);
-    return { connected: true, configuredClientId, email };
-  } catch {
-    return { connected: false, configuredClientId };
-  }
 }
 
 /** Loads sync log */
@@ -71,7 +55,7 @@ chrome.runtime.onMessage.addListener(
 
         case 'CONNECT_GOOGLE': {
           try {
-            await getAccessToken(true);
+            await signIn();
             const status = await getAuthStatus();
             sendResponse(status);
           } catch (err) {
@@ -81,13 +65,8 @@ chrome.runtime.onMessage.addListener(
         }
 
         case 'DISCONNECT_GOOGLE': {
-          try {
-            const token = await getAccessToken(false);
-            await removeCachedToken(token);
-          } catch {
-            // Already disconnected
-          }
-          sendResponse({ connected: false });
+          await signOut();
+          sendResponse(await getAuthStatus());
           break;
         }
 
@@ -113,7 +92,10 @@ chrome.runtime.onMessage.addListener(
           // Check auth
           let token: string;
           try {
-            token = await getAccessToken(interactive);
+            if (!interactive && (await isSignedOut())) {
+              throw new Error('Signed out');
+            }
+            token = interactive ? await signIn() : await getAccessToken(false);
           } catch {
             const response: SyncAssignmentsResponse = {
               ok: false,
