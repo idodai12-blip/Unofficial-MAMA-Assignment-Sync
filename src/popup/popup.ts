@@ -220,11 +220,17 @@ async function init(): Promise<void> {
 
   // Disconnect button
   $<HTMLButtonElement>('btn-disconnect').addEventListener('click', async () => {
-    const disconnectMsg: ExtensionMessage = { type: 'DISCONNECT_GOOGLE' };
-    await chrome.runtime.sendMessage(disconnectMsg);
-    const authMsg: ExtensionMessage = { type: 'GET_AUTH_STATUS' };
-    const status = (await chrome.runtime.sendMessage(authMsg)) as AuthStatus;
-    renderAuth(status);
+    const btnDisconnect = $<HTMLButtonElement>('btn-disconnect');
+    btnDisconnect.disabled = true;
+    btnDisconnect.textContent = '⏳ מתנתק...';
+    try {
+      const disconnectMsg: ExtensionMessage = { type: 'DISCONNECT_GOOGLE' };
+      const status = (await chrome.runtime.sendMessage(disconnectMsg)) as AuthStatus;
+      renderAuth(status);
+    } finally {
+      btnDisconnect.disabled = false;
+      btnDisconnect.textContent = '🔓 התנתק';
+    }
   });
 
   // Sync button
